@@ -13,7 +13,6 @@
     --text: #e8eaf0; --muted: #7a7f96; --warn: #f0a832; --radius: 12px;
   }
   body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; font-size: 14px; min-height: 100vh; }
-
   #config-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
   .config-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 40px; max-width: 480px; width: 100%; }
   .config-card h1 { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
@@ -27,7 +26,6 @@
   .btn-primary:hover { opacity: 0.88; }
   .hint { margin-top: 20px; background: rgba(91,106,248,0.1); border: 1px solid rgba(91,106,248,0.2); border-radius: 10px; padding: 14px 16px; }
   .hint p { color: #a0a8f8; font-size: 12px; line-height: 1.7; margin: 0; }
-  .hint code { background: rgba(91,106,248,0.2); padding: 1px 5px; border-radius: 4px; font-size: 11px; }
 
   #app { display: none; flex-direction: column; min-height: 100vh; }
   header { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 10; }
@@ -47,13 +45,22 @@
   .content { flex: 1; padding: 28px; overflow-y: auto; }
   .page { display: none; }
   .page.active { display: block; }
-  .page-header { margin-bottom: 24px; }
+  .page-header { margin-bottom: 20px; }
   .page-header h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
   .page-header p { color: var(--muted); font-size: 13px; }
 
+  /* FILTRO DE PERÍODO */
+  .period-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .period-btn { background: var(--surface); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 7px 14px; font-size: 12px; cursor: pointer; transition: all 0.15s; }
+  .period-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .period-btn.active { background: rgba(91,106,248,0.15); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .period-custom { display: flex; align-items: center; gap: 8px; }
+  .period-custom input { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; color: var(--text); font-size: 12px; outline: none; }
+  .period-custom input:focus { border-color: var(--accent); }
+  .period-label { font-size: 12px; color: var(--muted); }
+
   .btn-run { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 10px 20px; font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 24px; }
   .btn-run:hover { opacity: 0.88; }
-  .btn-run:disabled { opacity: 0.5; cursor: not-allowed; }
 
   .metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; margin-bottom: 24px; }
   .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
@@ -79,19 +86,9 @@
   .funnel-stage { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; }
   .funnel-bar-wrap { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
   .funnel-bar { height: 100%; border-radius: 4px; background: var(--accent); transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
-  .funnel-label { width: 160px; font-size: 13px; font-weight: 500; }
+  .funnel-label { width: 180px; font-size: 13px; font-weight: 500; }
   .funnel-count { width: 60px; text-align: right; font-size: 13px; font-weight: 700; }
   .funnel-pct { width: 50px; text-align: right; font-size: 12px; color: var(--muted); }
-
-  .ai-box { background: var(--surface); border: 1px solid rgba(91,106,248,0.3); border-radius: var(--radius); padding: 20px; }
-  .ai-box-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-  .ai-chip { background: rgba(91,106,248,0.15); color: #a0a8f8; font-size: 11px; font-weight: 700; border-radius: 20px; padding: 3px 10px; }
-  .ai-box h3 { font-size: 14px; font-weight: 600; }
-  .ai-content { font-size: 13px; color: var(--muted); line-height: 1.8; }
-  .ai-content p { margin-bottom: 10px; }
-  .ai-content ul { padding-left: 18px; }
-  .ai-content li { margin-bottom: 6px; }
-  .ai-content strong { color: var(--text); }
 
   .loading { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; padding: 40px 0; }
   .spinner { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
@@ -100,6 +97,7 @@
   .empty-icon { font-size: 40px; margin-bottom: 12px; }
   .error-msg { background: rgba(240,96,96,0.1); border: 1px solid rgba(240,96,96,0.2); border-radius: 10px; padding: 14px 16px; color: #f08080; font-size: 13px; margin-bottom: 20px; }
   .warn-msg { background: rgba(240,168,50,0.08); border: 1px solid rgba(240,168,50,0.2); border-radius: 10px; padding: 14px 16px; color: #d4a030; font-size: 13px; margin-bottom: 20px; }
+  .period-info { background: rgba(91,106,248,0.08); border: 1px solid rgba(91,106,248,0.15); border-radius: 8px; padding: 8px 14px; font-size: 12px; color: #a0a8f8; margin-bottom: 16px; }
 </style>
 </head>
 <body>
@@ -107,7 +105,7 @@
 <div id="config-screen">
   <div class="config-card">
     <h1>Kommo Reports IA</h1>
-    <p>Conecte sua conta Kommo para gerar relatórios de funil, vendedores, conversão e campanhas com análise de IA.</p>
+    <p>Conecte sua conta Kommo para gerar relatórios com filtro por período.</p>
     <div class="field">
       <label>Subdomínio Kommo</label>
       <input type="text" id="inp-domain" placeholder="onhouseconstrutora" />
@@ -118,7 +116,7 @@
     </div>
     <button class="btn-primary" onclick="conectar()">Conectar e abrir dashboard →</button>
     <div class="hint">
-      <p>Token em: <strong>Kommo → Configurações → Integrações → Claude Reports → Chaves e escopos → Token de longa duração</strong></p>
+      <p>Token em: <strong>Kommo → Configurações → Integrações → Claude Reports → Chaves e escopos</strong></p>
     </div>
   </div>
 </div>
@@ -140,32 +138,42 @@
       <button class="nav-item" onclick="setPage('campanhas',this)">📣 Campanhas Meta</button>
     </nav>
     <div class="content">
+
       <div id="page-funil" class="page active">
-        <div class="page-header"><h2>Funil de vendas</h2><p>Visão geral dos leads em cada etapa do pipeline</p></div>
+        <div class="page-header"><h2>Funil de vendas</h2><p>Leads em cada etapa do pipeline no período selecionado</p></div>
+        <div id="period-bar-funil"></div>
         <button class="btn-run" onclick="carregarFunil()">▶ Gerar relatório</button>
-        <div id="funil-content"><div class="empty"><div class="empty-icon">🔽</div><p>Clique em "Gerar relatório"</p></div></div>
+        <div id="funil-content"><div class="empty"><div class="empty-icon">🔽</div><p>Selecione o período e clique em "Gerar relatório"</p></div></div>
       </div>
+
       <div id="page-vendedores" class="page">
-        <div class="page-header"><h2>Desempenho por vendedor</h2><p>Leads, conversões e taxa por responsável</p></div>
+        <div class="page-header"><h2>Desempenho por vendedor</h2><p>Leads e conversões por responsável no período</p></div>
+        <div id="period-bar-vendedores"></div>
         <button class="btn-run" onclick="carregarVendedores()">▶ Gerar relatório</button>
-        <div id="vendedores-content"><div class="empty"><div class="empty-icon">👥</div><p>Clique em "Gerar relatório"</p></div></div>
+        <div id="vendedores-content"><div class="empty"><div class="empty-icon">👥</div><p>Selecione o período e clique em "Gerar relatório"</p></div></div>
       </div>
+
       <div id="page-conversao" class="page">
-        <div class="page-header"><h2>Taxa de conversão</h2><p>Leads ganhos, perdidos e tempo médio</p></div>
+        <div class="page-header"><h2>Taxa de conversão</h2><p>Ganhos, perdidos e tempo médio no período</p></div>
+        <div id="period-bar-conversao"></div>
         <button class="btn-run" onclick="carregarConversao()">▶ Gerar relatório</button>
-        <div id="conversao-content"><div class="empty"><div class="empty-icon">📈</div><p>Clique em "Gerar relatório"</p></div></div>
+        <div id="conversao-content"><div class="empty"><div class="empty-icon">📈</div><p>Selecione o período e clique em "Gerar relatório"</p></div></div>
       </div>
+
       <div id="page-campanhas" class="page">
-        <div class="page-header"><h2>Leads por campanha Meta</h2><p>Origem via campo "Campanha Meta" no Kommo</p></div>
+        <div class="page-header"><h2>Leads por campanha Meta</h2><p>Origem via campo "Campanha Meta" no período</p></div>
+        <div id="period-bar-campanhas"></div>
         <button class="btn-run" onclick="carregarCampanhas()">▶ Gerar relatório</button>
-        <div id="campanhas-content"><div class="empty"><div class="empty-icon">📣</div><p>Clique em "Gerar relatório"</p></div></div>
+        <div id="campanhas-content"><div class="empty"><div class="empty-icon">📣</div><p>Selecione o período e clique em "Gerar relatório"</p></div></div>
       </div>
+
     </div>
   </main>
 </div>
 
 <script>
 let DOMAIN = '', TOKEN = '';
+let periodos = { funil: null, vendedores: null, conversao: null, campanhas: null };
 
 function conectar() {
   const d = document.getElementById('inp-domain').value.trim();
@@ -176,6 +184,7 @@ function conectar() {
   document.getElementById('domain-label').textContent = DOMAIN + '.kommo.com';
   document.getElementById('config-screen').style.display = 'none';
   document.getElementById('app').style.display = 'flex';
+  ['funil','vendedores','conversao','campanhas'].forEach(p => renderPeriodBar(p));
 }
 
 function sair() {
@@ -191,6 +200,88 @@ function setPage(name, btn) {
   btn.classList.add('active');
 }
 
+function getPeriodDates(page) {
+  const p = periodos[page];
+  if (!p || p.type === 'all') return { from: null, to: null, label: 'Todos os períodos' };
+  const now = new Date();
+  let from, to;
+  if (p.type === 'custom') {
+    from = p.from ? new Date(p.from + 'T00:00:00') : null;
+    to = p.to ? new Date(p.to + 'T23:59:59') : null;
+    return { from, to, label: `${p.from || '...'} até ${p.to || '...'}` };
+  }
+  to = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+  if (p.type === 'this_month') {
+    from = new Date(now.getFullYear(), now.getMonth(), 1);
+    const monthNames = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    return { from, to, label: `${monthNames[now.getMonth()]} ${now.getFullYear()}` };
+  }
+  if (p.type === 'last_month') {
+    from = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    to = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
+    const monthNames = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    return { from, to, label: `${monthNames[from.getMonth()]} ${from.getFullYear()}` };
+  }
+  if (p.type === 'last7') { from = new Date(now - 7*86400000); return { from, to, label: 'Últimos 7 dias' }; }
+  if (p.type === 'last30') { from = new Date(now - 30*86400000); return { from, to, label: 'Últimos 30 dias' }; }
+  if (p.type === 'last90') { from = new Date(now - 90*86400000); return { from, to, label: 'Últimos 90 dias' }; }
+  return { from: null, to: null, label: 'Todos os períodos' };
+}
+
+function setPeriod(page, type) {
+  if (!periodos[page]) periodos[page] = {};
+  periodos[page].type = type;
+  renderPeriodBar(page);
+}
+
+function setCustomDate(page, field, value) {
+  if (!periodos[page]) periodos[page] = { type: 'custom' };
+  periodos[page].type = 'custom';
+  periodos[page][field] = value;
+  renderPeriodBar(page);
+}
+
+function renderPeriodBar(page) {
+  const el = document.getElementById('period-bar-' + page);
+  if (!el) return;
+  const p = periodos[page] || { type: 'all' };
+  const btns = [
+    { type: 'all', label: 'Todos' },
+    { type: 'this_month', label: 'Este mês' },
+    { type: 'last_month', label: 'Mês passado' },
+    { type: 'last7', label: '7 dias' },
+    { type: 'last30', label: '30 dias' },
+    { type: 'last90', label: '90 dias' },
+    { type: 'custom', label: 'Personalizado' },
+  ];
+  let html = '<div class="period-bar">';
+  for (const b of btns) {
+    const active = p.type === b.type ? 'active' : '';
+    html += `<button class="period-btn ${active}" onclick="setPeriod('${page}','${b.type}')">${b.label}</button>`;
+  }
+  if (p.type === 'custom') {
+    html += `<div class="period-custom">
+      <span class="period-label">De:</span>
+      <input type="date" value="${p.from||''}" onchange="setCustomDate('${page}','from',this.value)">
+      <span class="period-label">Até:</span>
+      <input type="date" value="${p.to||''}" onchange="setCustomDate('${page}','to',this.value)">
+    </div>`;
+  }
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+function filterByPeriod(leads, page) {
+  const { from, to } = getPeriodDates(page);
+  if (!from && !to) return leads;
+  return leads.filter(l => {
+    const created = new Date(l.created_at * 1000);
+    if (from && created < from) return false;
+    if (to && created > to) return false;
+    return true;
+  });
+}
+
 async function kommoGet(path) {
   const url = `/.netlify/functions/kommo?domain=${encodeURIComponent(DOMAIN)}&token=${encodeURIComponent(TOKEN)}&path=${encodeURIComponent(path)}`;
   const res = await fetch(url);
@@ -198,26 +289,20 @@ async function kommoGet(path) {
   return res.json();
 }
 
-async function aiAnalyse(prompt) {
-  return 'Análise de IA indisponível no momento.';
-}
-
-function renderAI(text) {
-  return text.split('\n').filter(l => l.trim()).map(l =>
-    l.startsWith('- ') || l.startsWith('• ') ? `<li>${l.replace(/^[-•]\s*/,'')}</li>` : `<p>${l}</p>`
-  ).join('').replace(/(<li>.*<\/li>)+/g, m => `<ul>${m}</ul>`);
-}
-
 async function carregarFunil() {
   const el = document.getElementById('funil-content');
   el.innerHTML = '<div class="loading"><div class="spinner"></div>Carregando pipeline...</div>';
   try {
-    const pipes = await kommoGet('/leads/pipelines?with=statuses');
+    const { label } = getPeriodDates('funil');
+    const [pipes, leadsData] = await Promise.all([
+      kommoGet('/leads/pipelines?with=statuses'),
+      kommoGet('/leads?limit=250')
+    ]);
     const pipeline = pipes._embedded?.pipelines?.[0];
     if (!pipeline) throw new Error('Nenhum pipeline encontrado');
     const statuses = pipeline._embedded?.statuses || [];
-    const leadsData = await kommoGet('/leads?limit=250');
-    const leads = leadsData._embedded?.leads || [];
+    const allLeads = leadsData._embedded?.leads || [];
+    const leads = filterByPeriod(allLeads, 'funil');
     const countByStatus = {};
     for (const l of leads) countByStatus[l.status_id] = (countByStatus[l.status_id] || 0) + 1;
     const stages = statuses.filter(s => s.type !== 142 && s.type !== 143);
@@ -226,13 +311,13 @@ async function carregarFunil() {
     const total = leads.length;
     const maxCount = Math.max(...stages.map(s => countByStatus[s.id] || 0), 1);
 
-    let html = `<div class="metrics">
+    let html = `<div class="period-info">📅 Período: <strong>${label}</strong> — ${total} leads encontrados</div>`;
+    html += `<div class="metrics">
       <div class="metric-card"><div class="label">Total</div><div class="value">${total}</div></div>
       <div class="metric-card"><div class="label">Ganhos</div><div class="value green">${won}</div></div>
       <div class="metric-card"><div class="label">Perdidos</div><div class="value warn">${lost}</div></div>
       <div class="metric-card"><div class="label">Em andamento</div><div class="value">${total-won-lost}</div></div>
     </div><div class="funnel">`;
-
     for (const s of stages) {
       const count = countByStatus[s.id] || 0;
       const pct = total > 0 ? Math.round(count/total*100) : 0;
@@ -244,23 +329,19 @@ async function carregarFunil() {
         <div class="funnel-pct">${pct}%</div>
       </div>`;
     }
-    html += '</div><div class="ai-box"><div class="ai-box-header"><span class="ai-chip">IA</span><h3>Análise do funil</h3></div><div class="loading"><div class="spinner"></div>Analisando...</div></div>';
+    html += '</div>';
     el.innerHTML = html;
-
-    const stagesText = stages.map(s => `${s.name}: ${countByStatus[s.id]||0}`).join(', ');
-    const analysis = await aiAnalyse(`Analise este funil de vendas em português (Brasil), seja direto:\nEtapas: ${stagesText}\nTotal: ${total} | Ganhos: ${won} | Perdidos: ${lost}\nIdentifique onde está travando e dê 2-3 ações concretas. Máximo 5 linhas.`);
-    el.querySelector('.ai-box').innerHTML = `<div class="ai-box-header"><span class="ai-chip">IA</span><h3>Análise do funil</h3></div><div class="ai-content">${renderAI(analysis)}</div>`;
-  } catch(e) {
-    el.innerHTML = `<div class="error-msg">Erro: ${e.message}</div>`;
-  }
+  } catch(e) { el.innerHTML = `<div class="error-msg">Erro: ${e.message}</div>`; }
 }
 
 async function carregarVendedores() {
   const el = document.getElementById('vendedores-content');
   el.innerHTML = '<div class="loading"><div class="spinner"></div>Carregando vendedores...</div>';
   try {
+    const { label } = getPeriodDates('vendedores');
     const [leadsData, usersData] = await Promise.all([kommoGet('/leads?limit=250'), kommoGet('/users?limit=100')]);
-    const leads = leadsData._embedded?.leads || [];
+    const allLeads = leadsData._embedded?.leads || [];
+    const leads = filterByPeriod(allLeads, 'vendedores');
     const users = usersData._embedded?.users || [];
     const userMap = {};
     for (const u of users) userMap[u.id] = u.name;
@@ -274,17 +355,16 @@ async function carregarVendedores() {
       if (l.loss_reason_id) stats[uid].perdidos++;
     }
     const rows = Object.values(stats).sort((a,b) => b.total-a.total);
-    let html = `<div class="table-wrap"><table><thead><tr><th>Vendedor</th><th>Total</th><th>Ganhos</th><th>Perdidos</th><th>Conversão</th><th>Valor</th></tr></thead><tbody>`;
+    let html = `<div class="period-info">📅 Período: <strong>${label}</strong> — ${leads.length} leads encontrados</div>`;
+    html += `<div class="table-wrap"><table><thead><tr><th>Vendedor</th><th>Total</th><th>Ganhos</th><th>Perdidos</th><th>Conversão</th><th>Valor</th></tr></thead><tbody>`;
     for (const r of rows) {
       const conv = r.total > 0 ? Math.round(r.ganhos/r.total*100) : 0;
       const badge = conv >= 30 ? 'green' : conv >= 15 ? 'warn' : 'gray';
       html += `<tr><td><strong>${r.name}</strong></td><td>${r.total}</td><td>${r.ganhos}</td><td>${r.perdidos}</td><td><span class="badge ${badge}">${conv}%</span></td><td>${r.valor>0?r.valor.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—'}</td></tr>`;
     }
-    html += '</tbody></table></div><div class="ai-box"><div class="ai-box-header"><span class="ai-chip">IA</span><h3>Análise da equipe</h3></div><div class="loading"><div class="spinner"></div>Analisando...</div></div>';
+    if (rows.length === 0) html += `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px">Nenhum lead no período selecionado</td></tr>`;
+    html += '</tbody></table></div>';
     el.innerHTML = html;
-    const resumo = rows.map(r => `${r.name}: ${r.total} leads, ${r.ganhos} ganhos, ${Math.round(r.ganhos/Math.max(r.total,1)*100)}% conv`).join(' | ');
-    const analysis = await aiAnalyse(`Analise esta equipe de vendas em português (Brasil):\n${resumo}\nDestaque quem está bem, quem precisa de apoio e 2 ações para o gestor. Máximo 5 linhas.`);
-    el.querySelector('.ai-box').innerHTML = `<div class="ai-box-header"><span class="ai-chip">IA</span><h3>Análise da equipe</h3></div><div class="ai-content">${renderAI(analysis)}</div>`;
   } catch(e) { el.innerHTML = `<div class="error-msg">Erro: ${e.message}</div>`; }
 }
 
@@ -292,8 +372,10 @@ async function carregarConversao() {
   const el = document.getElementById('conversao-content');
   el.innerHTML = '<div class="loading"><div class="spinner"></div>Calculando taxas...</div>';
   try {
+    const { label } = getPeriodDates('conversao');
     const leadsData = await kommoGet('/leads?limit=250');
-    const leads = leadsData._embedded?.leads || [];
+    const allLeads = leadsData._embedded?.leads || [];
+    const leads = filterByPeriod(allLeads, 'conversao');
     const total = leads.length;
     const ganhos = leads.filter(l => l.closed_at && !l.loss_reason_id);
     const perdidos = leads.filter(l => l.loss_reason_id);
@@ -304,21 +386,19 @@ async function carregarConversao() {
     const tempoMedio = tempos.length > 0 ? Math.round(tempos.reduce((a,b)=>a+b,0)/tempos.length) : 0;
     const valorTotal = ganhos.reduce((s,l) => s+(l.price||0), 0);
 
-    let html = `<div class="metrics">
+    let html = `<div class="period-info">📅 Período: <strong>${label}</strong> — ${total} leads encontrados</div>`;
+    html += `<div class="metrics">
       <div class="metric-card"><div class="label">Conversão</div><div class="value green">${taxaConv}%</div></div>
       <div class="metric-card"><div class="label">Taxa de perda</div><div class="value warn">${taxaPerda}%</div></div>
       <div class="metric-card"><div class="label">Tempo médio (dias)</div><div class="value">${tempoMedio}</div></div>
       <div class="metric-card"><div class="label">Receita</div><div class="value" style="font-size:18px">${valorTotal>0?valorTotal.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—'}</div></div>
     </div>
-    <div class="table-wrap"><table><thead><tr><th>Status</th><th>Qtd</th><th>%</th></tr></thead><tbody>
+    <div class="table-wrap"><table><thead><tr><th>Status</th><th>Quantidade</th><th>%</th></tr></thead><tbody>
       <tr><td>Em andamento</td><td>${abertos}</td><td><span class="badge blue">${total>0?(abertos/total*100).toFixed(1):0}%</span></td></tr>
       <tr><td>Ganhos</td><td>${ganhos.length}</td><td><span class="badge green">${taxaConv}%</span></td></tr>
       <tr><td>Perdidos</td><td>${perdidos.length}</td><td><span class="badge warn">${taxaPerda}%</span></td></tr>
-    </tbody></table></div>
-    <div class="ai-box"><div class="ai-box-header"><span class="ai-chip">IA</span><h3>Análise de conversão</h3></div><div class="loading"><div class="spinner"></div>Analisando...</div></div>`;
+    </tbody></table></div>`;
     el.innerHTML = html;
-    const analysis = await aiAnalyse(`Analise estas métricas em português (Brasil):\nTotal: ${total} | Ganhos: ${ganhos.length} (${taxaConv}%) | Perdidos: ${perdidos.length} (${taxaPerda}%) | Tempo médio: ${tempoMedio} dias\nO que fazer para melhorar? Máximo 5 linhas.`);
-    el.querySelector('.ai-box').innerHTML = `<div class="ai-box-header"><span class="ai-chip">IA</span><h3>Análise de conversão</h3></div><div class="ai-content">${renderAI(analysis)}</div>`;
   } catch(e) { el.innerHTML = `<div class="error-msg">Erro: ${e.message}</div>`; }
 }
 
@@ -326,8 +406,10 @@ async function carregarCampanhas() {
   const el = document.getElementById('campanhas-content');
   el.innerHTML = '<div class="loading"><div class="spinner"></div>Buscando leads por campanha...</div>';
   try {
+    const { label } = getPeriodDates('campanhas');
     const leadsData = await kommoGet('/leads?limit=250&with=custom_fields_values');
-    const leads = leadsData._embedded?.leads || [];
+    const allLeads = leadsData._embedded?.leads || [];
+    const leads = filterByPeriod(allLeads, 'campanhas');
     const campanhas = {};
     for (const l of leads) {
       const fields = l.custom_fields_values || [];
@@ -338,21 +420,20 @@ async function carregarCampanhas() {
       if (l.closed_at && !l.loss_reason_id) campanhas[nome].ganhos++;
     }
     const rows = Object.entries(campanhas).sort((a,b) => b[1].total-a[1].total);
-    let html = `<div class="table-wrap"><table><thead><tr><th>Campanha</th><th>Leads</th><th>Ganhos</th><th>Conversão</th></tr></thead><tbody>`;
+    let html = `<div class="period-info">📅 Período: <strong>${label}</strong> — ${leads.length} leads encontrados</div>`;
+    html += `<div class="table-wrap"><table><thead><tr><th>Campanha</th><th>Leads</th><th>Ganhos</th><th>Em andamento</th><th>Conversão</th></tr></thead><tbody>`;
     for (const [nome,d] of rows) {
       const conv = d.total > 0 ? Math.round(d.ganhos/d.total*100) : 0;
       const badge = conv >= 30 ? 'green' : conv >= 15 ? 'warn' : 'gray';
-      html += `<tr><td><strong>${nome}</strong></td><td>${d.total}</td><td>${d.ganhos}</td><td><span class="badge ${badge}">${conv}%</span></td></tr>`;
+      const abertos = d.total - d.ganhos;
+      html += `<tr><td><strong>${nome}</strong></td><td>${d.total}</td><td>${d.ganhos}</td><td>${abertos}</td><td><span class="badge ${badge}">${conv}%</span></td></tr>`;
     }
+    if (rows.length === 0) html += `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:30px">Nenhum lead no período selecionado</td></tr>`;
     html += '</tbody></table></div>';
     if (rows.length === 1 && rows[0][0] === 'Sem campanha / direto') {
-      html += `<div class="warn-msg">Nenhum campo "Campanha" encontrado nos leads. Crie o campo <strong>Campanha Meta</strong> no Kommo e configure o preenchimento automático.</div>`;
+      html += `<div class="warn-msg">Nenhum campo "Campanha" encontrado. Crie o campo <strong>Campanha Meta</strong> no Kommo.</div>`;
     }
-    html += '<div class="ai-box"><div class="ai-box-header"><span class="ai-chip">IA</span><h3>Análise de campanhas</h3></div><div class="loading"><div class="spinner"></div>Analisando...</div></div>';
     el.innerHTML = html;
-    const resumo = rows.map(([n,d]) => `${n}: ${d.total} leads, ${d.ganhos} ganhos`).join(' | ');
-    const analysis = await aiAnalyse(`Analise campanhas Meta Ads em português (Brasil):\n${resumo}\nQual está trazendo mais resultado? Qual tem pior conversão? 2 recomendações práticas. Máximo 5 linhas.`);
-    el.querySelector('.ai-box').innerHTML = `<div class="ai-box-header"><span class="ai-chip">IA</span><h3>Análise de campanhas</h3></div><div class="ai-content">${renderAI(analysis)}</div>`;
   } catch(e) { el.innerHTML = `<div class="error-msg">Erro: ${e.message}</div>`; }
 }
 </script>
