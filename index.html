@@ -1,0 +1,366 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kommo Reports IA</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f1117; --surface: #181c27; --surface2: #1e2335;
+    --border: rgba(255,255,255,0.08); --accent: #5b6af8; --accent2: #38c9a0;
+    --text: #e8eaf0; --muted: #7a7f96; --warn: #f0a832; --radius: 12px;
+  }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; font-size: 14px; min-height: 100vh; }
+
+  #config-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+  .config-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 40px; max-width: 480px; width: 100%; }
+  .config-card h1 { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+  .config-card p { color: var(--muted); margin-bottom: 28px; line-height: 1.6; font-size: 13px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .field input { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--text); font-size: 14px; outline: none; transition: border-color 0.2s; }
+  .field input:focus { border-color: var(--accent); }
+  .field input::placeholder { color: var(--muted); }
+  .btn-primary { width: 100%; background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 12px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+  .btn-primary:hover { opacity: 0.88; }
+  .hint { margin-top: 20px; background: rgba(91,106,248,0.1); border: 1px solid rgba(91,106,248,0.2); border-radius: 10px; padding: 14px 16px; }
+  .hint p { color: #a0a8f8; font-size: 12px; line-height: 1.7; margin: 0; }
+  .hint code { background: rgba(91,106,248,0.2); padding: 1px 5px; border-radius: 4px; font-size: 11px; }
+
+  #app { display: none; flex-direction: column; min-height: 100vh; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 10; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+  .logo-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; }
+  .domain-badge { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; font-size: 12px; color: var(--muted); }
+  .btn-sm { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 6px 12px; font-size: 12px; cursor: pointer; }
+  .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+
+  main { display: flex; flex: 1; }
+  nav { width: 200px; min-width: 200px; border-right: 1px solid var(--border); padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .nav-label { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 8px 10px 4px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--muted); border: none; background: transparent; width: 100%; text-align: left; transition: all 0.15s; }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(91,106,248,0.15); color: var(--accent); font-weight: 600; }
+
+  .content { flex: 1; padding: 28px; overflow-y: auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-header { margin-bottom: 24px; }
+  .page-header h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .page-header p { color: var(--muted); font-size: 13px; }
+
+  .btn-run { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 10px 20px; font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 24px; }
+  .btn-run:hover { opacity: 0.88; }
+  .btn-run:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+  .metric-card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .metric-card .value { font-size: 26px; font-weight: 700; }
+  .metric-card .value.green { color: var(--accent2); }
+  .metric-card .value.warn { color: var(--warn); }
+
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 24px; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { padding: 12px 16px; text-align: left; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+  tbody td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge.green { background: rgba(56,201,160,0.15); color: var(--accent2); }
+  .badge.blue { background: rgba(91,106,248,0.15); color: #8b9bf8; }
+  .badge.warn { background: rgba(240,168,50,0.15); color: var(--warn); }
+  .badge.gray { background: rgba(255,255,255,0.06); color: var(--muted); }
+
+  .funnel { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+  .funnel-stage { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; }
+  .funnel-bar-wrap { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .funnel-bar { height: 100%; border-radius: 4px; background: var(--accent); transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+  .funnel-label { width: 160px; font-size: 13px; font-weight: 500; }
+  .funnel-count { width: 60px; text-align: right; font-size: 13px; font-weight: 700; }
+  .funnel-pct { width: 50px; text-align: right; font-size: 12px; color: var(--muted); }
+
+  .ai-box { background: var(--surface); border: 1px solid rgba(91,106,248,0.3); border-radius: var(--radius); padding: 20px; }
+  .ai-box-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .ai-chip { background: rgba(91,106,248,0.15); color: #a0a8f8; font-size: 11px; font-weight: 700; border-radius: 20px; padding: 3px 10px; }
+  .ai-box h3 { font-size: 14px; font-weight: 600; }
+  .ai-content { font-size: 13px; color: var(--muted); line-height: 1.8; }
+  .ai-content p { margin-bottom: 10px; }
+  .ai-content ul { padding-left: 18px; }
+  .ai-content li { margin-bottom: 6px; }
+  .ai-content strong { color: var(--text); }
+
+  .loading { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; padding: 40px 0; }
+  .spinner { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .error-msg { background: rgba(240,96,96,0.1); border: 1px solid rgba(240,96,96,0.2); border-radius: 10px; padding: 14px 16px; color: #f08080; font-size: 13px; margin-bottom: 20px; }
+  .warn-msg { background: rgba(240,168,50,0.08); border: 1px solid rgba(240,168,50,0.2); border-radius: 10px; padding: 14px 16px; color: #d4a030; font-size: 13px; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<div id="config-screen">
+  <div class="config-card">
+    <h1>Kommo Reports IA</h1>
+    <p>Conecte sua conta Kommo para gerar relatórios de funil, vendedores, conversão e campanhas com análise de IA.</p>
+    <div class="field">
+      <label>Subdomínio Kommo</label>
+      <input type="text" id="inp-domain" placeholder="onhouseconstrutora" />
+    </div>
+    <div class="field">
+      <label>Token de Longa Duração</label>
+      <input type="password" id="inp-token" placeholder="Cole seu token aqui" />
+    </div>
+    <button class="btn-primary" onclick="conectar()">Conectar e abrir dashboard →</button>
+    <div class="hint">
+      <p>Token em: <strong>Kommo → Configurações → Integrações → Claude Reports → Chaves e escopos → Token de longa duração</strong></p>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <header>
+    <div class="logo"><div class="logo-dot"></div>Kommo Reports IA</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span class="domain-badge" id="domain-label"></span>
+      <button class="btn-sm" onclick="sair()">Sair</button>
+    </div>
+  </header>
+  <main>
+    <nav>
+      <div class="nav-label">Relatórios</div>
+      <button class="nav-item active" onclick="setPage('funil',this)">🔽 Funil de vendas</button>
+      <button class="nav-item" onclick="setPage('vendedores',this)">👥 Vendedores</button>
+      <button class="nav-item" onclick="setPage('conversao',this)">📈 Conversão</button>
+      <button class="nav-item" onclick="setPage('campanhas',this)">📣 Campanhas Meta</button>
+    </nav>
+    <div class="content">
+      <div id="page-funil" class="page active">
+        <div class="page-header"><h2>Funil de vendas</h2><p>Visão geral dos leads em cada etapa do pipeline</p></div>
+        <button class="btn-run" onclick="carregarFunil()">▶ Gerar relatório</button>
+        <div id="funil-content"><div class="empty"><div class="empty-icon">🔽</div><p>Clique em "Gerar relatório"</p></div></div>
+      </div>
+      <div id="page-vendedores" class="page">
+        <div class="page-header"><h2>Desempenho por vendedor</h2><p>Leads, conversões e taxa por responsável</p></div>
+        <button class="btn-run" onclick="carregarVendedores()">▶ Gerar relatório</button>
+        <div id="vendedores-content"><div class="empty"><div class="empty-icon">👥</div><p>Clique em "Gerar relatório"</p></div></div>
+      </div>
+      <div id="page-conversao" class="page">
+        <div class="page-header"><h2>Taxa de conversão</h2><p>Leads ganhos, perdidos e tempo médio</p></div>
+        <button class="btn-run" onclick="carregarConversao()">▶ Gerar relatório</button>
+        <div id="conversao-content"><div class="empty"><div class="empty-icon">📈</div><p>Clique em "Gerar relatório"</p></div></div>
+      </div>
+      <div id="page-campanhas" class="page">
+        <div class="page-header"><h2>Leads por campanha Meta</h2><p>Origem via campo "Campanha Meta" no Kommo</p></div>
+        <button class="btn-run" onclick="carregarCampanhas()">▶ Gerar relatório</button>
+        <div id="campanhas-content"><div class="empty"><div class="empty-icon">📣</div><p>Clique em "Gerar relatório"</p></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+let DOMAIN = '', TOKEN = '';
+
+function conectar() {
+  const d = document.getElementById('inp-domain').value.trim();
+  const t = document.getElementById('inp-token').value.trim();
+  if (!d || !t) { alert('Preencha o subdomínio e o token.'); return; }
+  DOMAIN = d.replace('.kommo.com','');
+  TOKEN = t;
+  document.getElementById('domain-label').textContent = DOMAIN + '.kommo.com';
+  document.getElementById('config-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+}
+
+function sair() {
+  DOMAIN = ''; TOKEN = '';
+  document.getElementById('config-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+function setPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+async function kommoGet(path) {
+  const url = `/.netlify/functions/kommo?domain=${encodeURIComponent(DOMAIN)}&token=${encodeURIComponent(TOKEN)}&path=${encodeURIComponent(path)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Erro ' + res.status);
+  return res.json();
+}
+
+async function aiAnalyse(prompt) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+  });
+  const data = await res.json();
+  return data.content?.[0]?.text || '';
+}
+
+function renderAI(text) {
+  return text.split('\n').filter(l => l.trim()).map(l =>
+    l.startsWith('- ') || l.startsWith('• ') ? `<li>${l.replace(/^[-•]\s*/,'')}</li>` : `<p>${l}</p>`
+  ).join('').replace(/(<li>.*<\/li>)+/g, m => `<ul>${m}</ul>`);
+}
+
+async function carregarFunil() {
+  const el = document.getElementById('funil-content');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Carregando pipeline...</div>';
+  try {
+    const pipes = await kommoGet('/leads/pipelines?with=statuses');
+    const pipeline = pipes._embedded?.pipelines?.[0];
+    if (!pipeline) throw new Error('Nenhum pipeline encontrado');
+    const statuses = pipeline._embedded?.statuses || [];
+    const leadsData = await kommoGet('/leads?limit=250');
+    const leads = leadsData._embedded?.leads || [];
+    const countByStatus = {};
+    for (const l of leads) countByStatus[l.status_id] = (countByStatus[l.status_id] || 0) + 1;
+    const stages = statuses.filter(s => s.type !== 142 && s.type !== 143);
+    const won = leads.filter(l => l.closed_at && !l.loss_reason_id).length;
+    const lost = leads.filter(l => l.loss_reason_id).length;
+    const total = leads.length;
+    const maxCount = Math.max(...stages.map(s => countByStatus[s.id] || 0), 1);
+
+    let html = `<div class="metrics">
+      <div class="metric-card"><div class="label">Total</div><div class="value">${total}</div></div>
+      <div class="metric-card"><div class="label">Ganhos</div><div class="value green">${won}</div></div>
+      <div class="metric-card"><div class="label">Perdidos</div><div class="value warn">${lost}</div></div>
+      <div class="metric-card"><div class="label">Em andamento</div><div class="value">${total-won-lost}</div></div>
+    </div><div class="funnel">`;
+
+    for (const s of stages) {
+      const count = countByStatus[s.id] || 0;
+      const pct = total > 0 ? Math.round(count/total*100) : 0;
+      const barPct = Math.round(count/maxCount*100);
+      html += `<div class="funnel-stage">
+        <div class="funnel-label">${s.name}</div>
+        <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:${barPct}%"></div></div>
+        <div class="funnel-count">${count}</div>
+        <div class="funnel-pct">${pct}%</div>
+      </div>`;
+    }
+    html += '</div><div class="ai-box"><div class="ai-box-header"><span class="ai-chip">IA</span><h3>Análise do funil</h3></div><div class="loading"><div class="spinner"></div>Analisando...</div></div>';
+    el.innerHTML = html;
+
+    const stagesText = stages.map(s => `${s.name}: ${countByStatus[s.id]||0}`).join(', ');
+    const analysis = await aiAnalyse(`Analise este funil de vendas em português (Brasil), seja direto:\nEtapas: ${stagesText}\nTotal: ${total} | Ganhos: ${won} | Perdidos: ${lost}\nIdentifique onde está travando e dê 2-3 ações concretas. Máximo 5 linhas.`);
+    el.querySelector('.ai-box').innerHTML = `<div class="ai-box-header"><span class="ai-chip">IA</span><h3>Análise do funil</h3></div><div class="ai-content">${renderAI(analysis)}</div>`;
+  } catch(e) {
+    el.innerHTML = `<div class="error-msg">Erro: ${e.message}</div>`;
+  }
+}
+
+async function carregarVendedores() {
+  const el = document.getElementById('vendedores-content');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Carregando vendedores...</div>';
+  try {
+    const [leadsData, usersData] = await Promise.all([kommoGet('/leads?limit=250'), kommoGet('/users?limit=100')]);
+    const leads = leadsData._embedded?.leads || [];
+    const users = usersData._embedded?.users || [];
+    const userMap = {};
+    for (const u of users) userMap[u.id] = u.name;
+    const stats = {};
+    for (const l of leads) {
+      const uid = l.responsible_user_id;
+      if (!uid) continue;
+      if (!stats[uid]) stats[uid] = { name: userMap[uid]||'Sem nome', total:0, ganhos:0, perdidos:0, valor:0 };
+      stats[uid].total++;
+      if (l.closed_at && !l.loss_reason_id) { stats[uid].ganhos++; stats[uid].valor += (l.price||0); }
+      if (l.loss_reason_id) stats[uid].perdidos++;
+    }
+    const rows = Object.values(stats).sort((a,b) => b.total-a.total);
+    let html = `<div class="table-wrap"><table><thead><tr><th>Vendedor</th><th>Total</th><th>Ganhos</th><th>Perdidos</th><th>Conversão</th><th>Valor</th></tr></thead><tbody>`;
+    for (const r of rows) {
+      const conv = r.total > 0 ? Math.round(r.ganhos/r.total*100) : 0;
+      const badge = conv >= 30 ? 'green' : conv >= 15 ? 'warn' : 'gray';
+      html += `<tr><td><strong>${r.name}</strong></td><td>${r.total}</td><td>${r.ganhos}</td><td>${r.perdidos}</td><td><span class="badge ${badge}">${conv}%</span></td><td>${r.valor>0?r.valor.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—'}</td></tr>`;
+    }
+    html += '</tbody></table></div><div class="ai-box"><div class="ai-box-header"><span class="ai-chip">IA</span><h3>Análise da equipe</h3></div><div class="loading"><div class="spinner"></div>Analisando...</div></div>';
+    el.innerHTML = html;
+    const resumo = rows.map(r => `${r.name}: ${r.total} leads, ${r.ganhos} ganhos, ${Math.round(r.ganhos/Math.max(r.total,1)*100)}% conv`).join(' | ');
+    const analysis = await aiAnalyse(`Analise esta equipe de vendas em português (Brasil):\n${resumo}\nDestaque quem está bem, quem precisa de apoio e 2 ações para o gestor. Máximo 5 linhas.`);
+    el.querySelector('.ai-box').innerHTML = `<div class="ai-box-header"><span class="ai-chip">IA</span><h3>Análise da equipe</h3></div><div class="ai-content">${renderAI(analysis)}</div>`;
+  } catch(e) { el.innerHTML = `<div class="error-msg">Erro: ${e.message}</div>`; }
+}
+
+async function carregarConversao() {
+  const el = document.getElementById('conversao-content');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Calculando taxas...</div>';
+  try {
+    const leadsData = await kommoGet('/leads?limit=250');
+    const leads = leadsData._embedded?.leads || [];
+    const total = leads.length;
+    const ganhos = leads.filter(l => l.closed_at && !l.loss_reason_id);
+    const perdidos = leads.filter(l => l.loss_reason_id);
+    const abertos = total - ganhos.length - perdidos.length;
+    const taxaConv = total > 0 ? (ganhos.length/total*100).toFixed(1) : 0;
+    const taxaPerda = total > 0 ? (perdidos.length/total*100).toFixed(1) : 0;
+    const tempos = ganhos.filter(l => l.closed_at && l.created_at).map(l => (l.closed_at-l.created_at)/86400);
+    const tempoMedio = tempos.length > 0 ? Math.round(tempos.reduce((a,b)=>a+b,0)/tempos.length) : 0;
+    const valorTotal = ganhos.reduce((s,l) => s+(l.price||0), 0);
+
+    let html = `<div class="metrics">
+      <div class="metric-card"><div class="label">Conversão</div><div class="value green">${taxaConv}%</div></div>
+      <div class="metric-card"><div class="label">Taxa de perda</div><div class="value warn">${taxaPerda}%</div></div>
+      <div class="metric-card"><div class="label">Tempo médio (dias)</div><div class="value">${tempoMedio}</div></div>
+      <div class="metric-card"><div class="label">Receita</div><div class="value" style="font-size:18px">${valorTotal>0?valorTotal.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—'}</div></div>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Status</th><th>Qtd</th><th>%</th></tr></thead><tbody>
+      <tr><td>Em andamento</td><td>${abertos}</td><td><span class="badge blue">${total>0?(abertos/total*100).toFixed(1):0}%</span></td></tr>
+      <tr><td>Ganhos</td><td>${ganhos.length}</td><td><span class="badge green">${taxaConv}%</span></td></tr>
+      <tr><td>Perdidos</td><td>${perdidos.length}</td><td><span class="badge warn">${taxaPerda}%</span></td></tr>
+    </tbody></table></div>
+    <div class="ai-box"><div class="ai-box-header"><span class="ai-chip">IA</span><h3>Análise de conversão</h3></div><div class="loading"><div class="spinner"></div>Analisando...</div></div>`;
+    el.innerHTML = html;
+    const analysis = await aiAnalyse(`Analise estas métricas em português (Brasil):\nTotal: ${total} | Ganhos: ${ganhos.length} (${taxaConv}%) | Perdidos: ${perdidos.length} (${taxaPerda}%) | Tempo médio: ${tempoMedio} dias\nO que fazer para melhorar? Máximo 5 linhas.`);
+    el.querySelector('.ai-box').innerHTML = `<div class="ai-box-header"><span class="ai-chip">IA</span><h3>Análise de conversão</h3></div><div class="ai-content">${renderAI(analysis)}</div>`;
+  } catch(e) { el.innerHTML = `<div class="error-msg">Erro: ${e.message}</div>`; }
+}
+
+async function carregarCampanhas() {
+  const el = document.getElementById('campanhas-content');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Buscando leads por campanha...</div>';
+  try {
+    const leadsData = await kommoGet('/leads?limit=250&with=custom_fields_values');
+    const leads = leadsData._embedded?.leads || [];
+    const campanhas = {};
+    for (const l of leads) {
+      const fields = l.custom_fields_values || [];
+      const campField = fields.find(f => f.field_name?.toLowerCase().includes('campanha') || f.field_name?.toLowerCase().includes('campaign'));
+      const nome = campField?.values?.[0]?.value || 'Sem campanha / direto';
+      if (!campanhas[nome]) campanhas[nome] = { total:0, ganhos:0 };
+      campanhas[nome].total++;
+      if (l.closed_at && !l.loss_reason_id) campanhas[nome].ganhos++;
+    }
+    const rows = Object.entries(campanhas).sort((a,b) => b[1].total-a[1].total);
+    let html = `<div class="table-wrap"><table><thead><tr><th>Campanha</th><th>Leads</th><th>Ganhos</th><th>Conversão</th></tr></thead><tbody>`;
+    for (const [nome,d] of rows) {
+      const conv = d.total > 0 ? Math.round(d.ganhos/d.total*100) : 0;
+      const badge = conv >= 30 ? 'green' : conv >= 15 ? 'warn' : 'gray';
+      html += `<tr><td><strong>${nome}</strong></td><td>${d.total}</td><td>${d.ganhos}</td><td><span class="badge ${badge}">${conv}%</span></td></tr>`;
+    }
+    html += '</tbody></table></div>';
+    if (rows.length === 1 && rows[0][0] === 'Sem campanha / direto') {
+      html += `<div class="warn-msg">Nenhum campo "Campanha" encontrado nos leads. Crie o campo <strong>Campanha Meta</strong> no Kommo e configure o preenchimento automático.</div>`;
+    }
+    html += '<div class="ai-box"><div class="ai-box-header"><span class="ai-chip">IA</span><h3>Análise de campanhas</h3></div><div class="loading"><div class="spinner"></div>Analisando...</div></div>';
+    el.innerHTML = html;
+    const resumo = rows.map(([n,d]) => `${n}: ${d.total} leads, ${d.ganhos} ganhos`).join(' | ');
+    const analysis = await aiAnalyse(`Analise campanhas Meta Ads em português (Brasil):\n${resumo}\nQual está trazendo mais resultado? Qual tem pior conversão? 2 recomendações práticas. Máximo 5 linhas.`);
+    el.querySelector('.ai-box').innerHTML = `<div class="ai-box-header"><span class="ai-chip">IA</span><h3>Análise de campanhas</h3></div><div class="ai-content">${renderAI(analysis)}</div>`;
+  } catch(e) { el.innerHTML = `<div class="error-msg">Erro: ${e.message}</div>`; }
+}
+</script>
+</body>
+</html>
