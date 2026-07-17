@@ -199,13 +199,7 @@ async function kommoGet(path) {
 }
 
 async function aiAnalyse(prompt) {
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
-  });
-  const data = await res.json();
-  return data.content?.[0]?.text || '';
+  return 'Análise de IA indisponível no momento.';
 }
 
 function renderAI(text) {
